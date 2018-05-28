@@ -39,5 +39,3 @@ CC视频短视频demo请参考提供的demo内容，里面可配置的部分请�
 
 1. com.seu.magicfilter.filter.helper.MagicFilterType //这个类是目前已有的滤镜
 2. com.seu.magicfilter.encoder.MediaVideoEncoder.prepare() //设置录制视频的参数
-
-# 5.API查询
