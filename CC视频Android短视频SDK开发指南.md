@@ -25,11 +25,90 @@ CC视频Android 短视频整合了摄像头滤镜、录制、合并等功能，�
 
 # 3.快速集成
 
+## 3.1 引入SDK
+
 1. 复制assets文件夹的内容到工程的assets里
 2. app的builde.gradle设置minSdkVersion=18
 3. 配置gradle的dependencies，增加compile ‘com.googlecode.mp4parser:isoparser:1.1.22’
 4. 导入magicfilter库
-5. 参考demo，整合滤镜、录制、合并、上传功能
+
+## 3.2 配置需要的权限
+
+```
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.READ_LOGS" />
+```
+
+## 3.3 添加相机拍摄布局
+
+```
+   <com.seu.magicfilter.widget.MagicCameraView
+        android:id="@+id/magic_camera_view"
+        android:visibility="invisible"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginLeft="0dp"
+        android:layout_marginRight="0dp"
+        android:layout_marginTop="0dp"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginBottom="0dp"
+        app:layout_constraintBottom_toTopOf="@+id/progress_view" />
+```
+
+## 3.4 初始化拍摄引擎
+
+```
+   private void initMagicEngine() {
+        MagicEngine.Builder builder = new MagicEngine.Builder();
+        magicEngine = builder.build((MagicCameraView)findViewById(R.id.magic_camera_view));
+    }
+```
+
+## 3.5 点击按钮开始录制
+```
+   private void startRecording() {
+        recordVideoPath = pathEx + getDateTimeString() + ".mp4";
+
+        File file = new File(pathEx);
+        if (!file.exists()) {
+            file.mkdirs();
+        }
+
+        mediaObject.buildMediaPart(recordVideoPath);
+
+        try {
+            mMuxer = new MediaMuxerWrapper(recordVideoPath);
+            if (true) {
+                //TODO 配置录制文件的大小,此处录制大小需要和camera预览分辨率一致
+                new MediaVideoEncoder(mMuxer, mMediaEncoderListener, CAMERA_WIDTH, CAMERA_HEIGHT);
+            }
+
+            if (true) {
+                new MediaAudioEncoder(mMuxer, mMediaEncoderListener);
+            }
+            mMuxer.prepare();
+            mMuxer.startRecording();
+        } catch (final IOException e) {
+            Log.i(TAG, "startCapture:", e);
+        }
+    }
+```
+
+
+
+
+
 
 # 4.功能使用
 
