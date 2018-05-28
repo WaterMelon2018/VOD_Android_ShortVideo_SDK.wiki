@@ -105,16 +105,99 @@ CC视频Android 短视频整合了摄像头滤镜、录制、合并等功能，�
     }
 ```
 
-
-
-
-
-
 # 4.功能使用
 
-CC视频短视频demo请参考提供的demo内容，里面可配置的部分请自行配置。
+## 4.1 断点回删视频
 
-第三方库：
+可以点击删除键删除录制的视频
 
-1. com.seu.magicfilter.filter.helper.MagicFilterType //这个类是目前已有的滤镜
-2. com.seu.magicfilter.encoder.MediaVideoEncoder.prepare() //设置录制视频的参数
+```
+   private void deleteLastVideo() {
+
+        if (mediaObject.getMedaParts().size() < 1) {
+            toastSomeThing("请先录制一段视频");
+            return;
+        }
+
+        if (mMuxer != null) {
+            toastSomeThing("录制中，请停止录制后进行删除操作");
+            return;
+        }
+
+        MediaObject.MediaPart currentPart = mediaObject.getCurrentPart();
+        if (currentPart.remove) {
+            mediaObject.removePart(currentPart, true);
+            resetFinishCaptureView();
+
+        } else {
+            currentPart.remove = true;
+        }
+    }
+```
+
+## 4.2 使用滤镜功能
+
+```
+private void switchFilterStatus() {
+        if (isOpen) {
+            filterView.setImageResource(R.drawable.filter_close);
+            magicEngine.setFilter(MagicFilterType.NONE);
+            isOpen = false;
+        } else {
+            filterView.setImageResource(R.drawable.filter_open);
+            magicEngine.setFilter(MagicFilterType.BEAUTY);
+            isOpen = true;
+        }
+    }
+```
+
+## 4.3 切换前后摄像头
+
+```
+private void switchCamera() {
+        magicEngine.switchCamera();
+        flashControlView.setImageResource(R.drawable.light_ic_off);
+    }
+```
+
+## 4.4 开启与关闭闪光灯
+
+```
+private void switchFlash() {
+        switch (magicEngine.switchFlash()) {
+            case CameraEngine.FLASH_ON:
+                flashControlView.setImageResource(R.drawable.light_ic_on);
+                break;
+            case CameraEngine.FLASH_OFF:
+                flashControlView.setImageResource(R.drawable.light_ic_off);
+                break;
+            default:
+                break;
+        }
+    }
+```
+
+## 4.5 视频合并
+
+```
+ private void mergeVideo() {
+        if (mediaObject.getMedaParts().size() > 1) {
+            outName = pathEx + suffix;
+            mp4ParserMerge();
+        } else {
+            outName = mediaObject.getMedaParts().get(0).mediaPath;
+            mediaObject.clearAll(false);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startPreviewActivity();
+                }
+            });
+        }
+    }
+```
+
+
+
+
+
