@@ -197,6 +197,31 @@ private void switchFlash() {
     }
 ```
 
+## 4.6 视频裁剪功能
+可以裁剪视频画面和时长，首先将ffmpeg拷贝到assets文件夹下，裁剪方法如下：
+```
+ VideoCutHelper.getInstance().cropVideo(this,
+                path, outPut,
+                startTime, duration,
+                cropWidth, cropHeight,
+                x, y, new VideoCutHelper.FFListener() {
+
+                    public void onProgress(Integer progress) {
+                        
+                    }
+
+                    public void onFinish() {
+                        
+                    }
+
+                    public void onFail(String msg) {
+                        
+
+                    }
+                });
+```
+
+
 
 
 
